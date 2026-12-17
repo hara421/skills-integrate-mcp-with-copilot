@@ -8,6 +8,7 @@ for extracurricular activities at Mergington High School.
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
+from datetime import datetime, timezone
 import os
 from pathlib import Path
 
@@ -77,7 +78,8 @@ activities = {
     },
     "GitHub Skills": {
         "description": "Learn practical coding and collaboration skills through the GitHub Skills program",
-        "schedule": "Schedule to be announced; registration closes December 18, 2026",
+        "schedule": "Schedule to be announced; registration closes after December 18, 2026 (UTC)",
+        "registration_closes_at": datetime(2026, 12, 19, tzinfo=timezone.utc),
         "max_participants": 20,
         "participants": []
     }
@@ -103,6 +105,10 @@ def signup_for_activity(activity_name: str, email: str):
 
     # Get the specific activity
     activity = activities[activity_name]
+
+    cutoff = activity.get("registration_closes_at")
+    if cutoff is not None and datetime.now(timezone.utc) >= cutoff:
+        raise HTTPException(status_code=400, detail="Registration is closed")
 
     # Validate student is not already signed up
     if email in activity["participants"]:
